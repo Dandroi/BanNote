@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 长按桌面图标的快捷方式。只负责把动作塞进 Intent 的 xbAct，
+     真正的界面动作在 80-init.js 的 checkAct() 里做（和小组件同一套路）。
+     short/long 两个 label 写成一样的四字词：小米长按弹窗显示的是 long，
+     写长了会折行、四条还不等长，看着乱。 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="new"
+        android:enabled="true"
+        android:icon="@drawable/sc_new"
+        android:shortcutShortLabel="@string/sc_new"
+        android:shortcutLongLabel="@string/sc_new">
+        <intent
+            android:action="com.xiaoban.memo.SHORTCUT"
+            android:targetPackage="com.xiaoban.memo"
+            android:targetClass="com.xiaoban.memo.MainActivity">
+            <extra android:name="xbAct" android:value="new" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="voice"
+        android:enabled="true"
+        android:icon="@drawable/sc_voice"
+        android:shortcutShortLabel="@string/sc_voice"
+        android:shortcutLongLabel="@string/sc_voice">
+        <intent
+            android:action="com.xiaoban.memo.SHORTCUT"
+            android:targetPackage="com.xiaoban.memo"
+            android:targetClass="com.xiaoban.memo.MainActivity">
+            <extra android:name="xbAct" android:value="voice" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/sc_search"
+        android:shortcutShortLabel="@string/sc_search"
+        android:shortcutLongLabel="@string/sc_search">
+        <intent
+            android:action="com.xiaoban.memo.SHORTCUT"
+            android:targetPackage="com.xiaoban.memo"
+            android:targetClass="com.xiaoban.memo.MainActivity">
+            <extra android:name="xbAct" android:value="search" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="random"
+        android:enabled="true"
+        android:icon="@drawable/sc_random"
+        android:shortcutShortLabel="@string/sc_random"
+        android:shortcutLongLabel="@string/sc_random">
+        <intent
+            android:action="com.xiaoban.memo.SHORTCUT"
+            android:targetPackage="com.xiaoban.memo"
+            android:targetClass="com.xiaoban.memo.MainActivity">
+            <extra android:name="xbAct" android:value="random" />
+        </intent>
+    </shortcut>
+
+</shortcuts>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小组件根布局的背景：只提供圆角轮廓，配合 clipToOutline 把里面的图片裁圆。
+     颜色故意透明——真正上色的是 ImageView 里的插画。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#00000000" />
+    <corners android:radius="22dp" />
+</shape>

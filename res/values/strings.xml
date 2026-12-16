@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BanNote</string>
+
+    <!-- 小组件：label 是桌面长按后选择器里显示的名字（要短），description 才是说明 -->
+    <string name="wd_a_label">记一笔</string>
+    <string name="wd_b_label">记一笔（最近）</string>
+    <string name="wd_c_label">记一笔（横条）</string>
+
+    <string name="wd_a_desc">一个方块，点一下直接进编辑器</string>
+    <string name="wd_b_desc">带最近一条：显示上次写的时间和开头</string>
+    <string name="wd_c_desc">两格宽：左边点击写，右边看上次记录</string>
+
+    <!-- 长按图标的快捷方式：四条都是四字，short 和 long 用同一个词 -->
+    <string name="sc_new">文字记录</string>
+    <string name="sc_voice">语音记录</string>
+    <string name="sc_search">内容搜索</string>
+    <string name="sc_random">随机漫游</string>
+</resources>

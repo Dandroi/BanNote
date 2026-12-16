@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1×1 表情版：整块就是一张插画（脸 + 文案都烧在图里），点了进编辑器。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/wg_round"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/waPic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="记一笔"
+        android:scaleType="centerCrop"
+        android:src="@drawable/wg_face_day" />
+</FrameLayout>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2×1 表情版：横版插画，脸在左、字在右，点了进编辑器。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/wg_round_wide"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/wcPic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="记一笔"
+        android:scaleType="centerCrop"
+        android:src="@drawable/wg_face_day_w" />
+</FrameLayout>

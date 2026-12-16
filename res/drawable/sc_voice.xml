@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 快捷方式图标：麦克风（语音记录） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3 A3,3 0 0 0 9,6 L9,11 A3,3 0 0 0 15,11 L15,6 A3,3 0 0 0 12,3 Z"
+        android:strokeColor="#FFE86A9E"
+        android:strokeWidth="1.7"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M5,11 a7,7 0 0 0 14,0"
+        android:strokeColor="#FFE86A9E"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M12,18 L12,21"
+        android:strokeColor="#FFE86A9E"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+</vector>

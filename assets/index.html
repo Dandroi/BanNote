@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BanNote</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div id="bgpic"><i class="bdim"></i></div>
+  <header>
+    <button id="menuBtn" aria-label="抽屉">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <h1>BanNote</h1>
+    <span class="n" id="cnt"></span>
+    <span class="grow"></span>
+    <button id="searchBtn" aria-label="搜索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  </header>
+
+  <div id="msbar">
+    <span id="msCount" class="msc">已选中 0 条</span>
+    <span class="grow"></span>
+    <button id="msAll">全选</button>
+    <button id="msCancel">取消</button>
+    <button id="msDel" class="danger">删除</button>
+  </div>
+
+  <div id="searchwrap"><input id="q" placeholder="搜文字、#标签、链接" autocomplete="off"></div>
+
+  <div id="filters">
+    <div class="row" id="typeRow"></div>
+    <div class="row" id="tagRow" style="display:none"></div>
+  </div>
+
+  <main id="list"></main>
+
+  <div id="bar">
+    <div id="barinner">
+      <span id="barPlus" class="ic">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span id="barText" class="grow">点这里写 · 长按说话</span>
+      <span id="barMic" class="ic">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </span>
+    </div>
+  </div>
+
+  <div id="msAct">
+    <div class="msa" data-ms="tag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10.6 3.6H20v9.4l-9.2 9.2a1.6 1.6 0 0 1-2.3 0L3.8 17a1.6 1.6 0 0 1 0-2.3z"/><circle cx="16" cy="8" r="1.3"/></svg>
+      <span>添加标签</span>
+    </div>
+    <div class="msa" data-ms="type">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7z"/></svg>
+      <span>笔记本</span>
+    </div>
+    <div class="msa" data-ms="copy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M8 8h13v13H8z"/></svg>
+      <span>复制</span>
+    </div>
+    <div class="msa ai" data-ms="ai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5 10.1 7.6z"/><path d="M18 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
+      <span>AI 处理</span>
+    </div>
+  </div>
+
+  <div id="mstag">
+    <div class="mtmask"></div>
+    <div class="mtrow">
+      <input id="mstagIn" placeholder="加标签，空格或逗号分开" autocomplete="off" spellcheck="false">
+      <div id="mstagOk">加上</div>
+    </div>
+    <div class="mtsug" id="mstagSug"></div>
+  </div>
+
+  <div id="mstype">
+    <div class="mask"></div>
+    <div class="msbox">
+      <div class="mshead">搬到哪个笔记本</div>
+      <div id="mstypeList"></div>
+    </div>
+  </div>
+
+  <div id="msconfirm">
+    <div class="mask"></div>
+    <div class="cbox">
+      <div class="ct" id="msConfirmText">删掉选中的笔记？</div>
+      <div class="cbtns"><div id="msNo">取消</div><div id="msYes" class="danger">删掉</div></div>
+    </div>
+  </div>
+
+  <div id="plusmenu">
+    <div class="pm" data-pm="camera">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      拍照
+    </div>
+    <div class="pm" data-pm="album">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-4 4 3 3-2 6 5"/></svg>
+      选择图片
+    </div>
+  </div>
+
+  <div id="rec">
+    <div class="rcard">
+      <div class="rtop"><span class="rflag">REC</span><span class="rdot"></span><span id="rdate"></span></div>
+      <div class="rwave" id="rwave"></div>
+      <div class="rbottom"><span id="rtime">00:00</span><span class="rhint" id="rhint">点右边方块结束</span></div>
+      <div class="rbtns" id="rbtnsLive">
+        <div class="rbtn" id="rpause">⏸</div>
+        <div class="rbtn" id="rstop"><span></span></div>
+      </div>
+      <div class="rbtns" id="rbtnsConfirm" style="display:none">
+        <div class="rbtn cancel" id="rcancel">×</div>
+        <div class="rbtn ok" id="rok">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sheet">
+    <div id="sheetGrab"><i></i></div>
+    <button id="sheetClose" aria-label="关闭">✕</button>
+    <div id="draftBar"><span id="draftAgo"></span><span class="grow"></span><span id="draftDrop">丢弃</span></div>
+
+    <textarea id="ta" placeholder="现在的想法是…"></textarea>
+
+    <div id="tagarea">
+      <div id="tagchips"></div>
+    </div>
+    <div id="tagsug"></div>
+    <div id="linksug"></div>
+    <div id="athumbs"></div>
+    <div class="thumbs" id="thumbs"></div>
+
+    <div id="sheetFoot">
+      <div id="typePick" class="fcat"></div>
+      <div class="ftool" id="toolTag" aria-label="标签">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M16 4v16M4 9h16M3 15h16"/></svg>
+      </div>
+      <div class="ftool" id="addImg" aria-label="图片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.2 3-2.2 4 3.5"/></svg>
+      </div>
+      <div class="ftool" id="addLink" aria-label="链接">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="12" r="4.8"/><circle cx="15" cy="12" r="4.8"/></svg>
+      </div>
+      <div class="ftool" id="addRef" aria-label="引一条笔记"><span class="brk">[[</span></div>
+      <span class="grow"></span>
+      <div class="ftool ai" id="aiBtn" aria-label="AI 帮写">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7z"/><path d="M18 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+      </div>
+      <button class="fsend" id="okBtn" aria-label="保存">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>
+      </button>
+    </div>
+
+    <div id="typop"><div class="tybox" id="tyPopList"></div></div>
+
+    <div id="refpick">
+      <div class="rfhead"><b>引一条笔记</b><span class="grow"></span><span class="rfx" id="rfDone">好了</span></div>
+      <input id="rfQ" class="rfq" placeholder="搜内容 / 标签" autocomplete="off" spellcheck="false">
+      <div class="rflist" id="rfList"></div>
+      <div class="rfhint" id="rfHint"></div>
+    </div>
+
+    <div id="wpick">
+      <div class="waihead"><span id="wpickNote">改整篇</span><span class="grow"></span><button id="wpickClose">收起</button></div>
+      <div class="waiask">
+        <textarea id="wpickAsk" rows="1" placeholder="更口语一点…"></textarea>
+        <button id="wpickGo" aria-label="跑">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>
+        </button>
+      </div>
+      <div class="waichips" id="wpickList"></div>
+      <div class="waimore" id="wpickManage">管理帮写方法</div>
+    </div>
+
+    <div id="wres">
+      <div class="wtop"><b id="wresTitle">AI</b><span class="grow"></span>
+        <button id="wresThinkBtn">思考</button><button id="wresClose">×</button></div>
+      <div class="wthink" id="wresThink"></div>
+      <pre class="wout" id="wresOut">…</pre>
+      <div class="wbar">
+        <div id="wReplace" class="wbtn primary">替换</div>
+        <div id="wInsert" class="wbtn">插入光标处</div>
+        <div id="wAppend" class="wbtn">接在末尾</div>
+        <div id="wNew" class="wbtn">另存一条</div>
+        <div id="wCopy" class="wbtn">复制</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawer">
+    <div class="dmask"></div>
+    <div class="dpanel"><div class="dscroll">
+      <div class="dstats">
+        <div class="dnum"><b id="stNote">0</b><span>笔记</span></div>
+        <div class="dnum"><b id="stTag">0</b><span>标签</span></div>
+        <div class="dnum"><b id="stDay">0</b><span>天</span></div>
+        <div id="dMe">
+          <div class="mename noName" id="dName">完善信息</div>
+          <span class="mset" id="dSet" aria-label="设置">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.6l1 2.1 2.3-.6.6 2.3 2.1 1-1.3 2 1.3 2-2.1 1-.6 2.3-2.3-.6-1 2.1-1-2.1-2.3.6-.6-2.3-2.1-1 1.3-2-1.3-2 2.1-1 .6-2.3 2.3.6z"/></svg>
+          </span>
+        </div>
+      </div>
+      <div id="dgrid"></div>
+      <div id="dmonths"><span></span><span></span><span></span></div>
+
+      <div class="dnav">
+        <div class="ditem act" data-act="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span class="grow">全部笔记</span>
+        </div>
+        <div class="ditem" data-act="feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h.01"/><path d="M4 12a8 8 0 018 8"/><path d="M4 5a15 15 0 0115 15"/></svg>
+          <span class="grow">资讯</span>
+          <span class="n" id="fdBadge" style="display:none"></span>
+        </div>
+        <div class="ditem" data-act="walk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h9l-2.5-2.5M4 8l2.5 2.5M20 16h-9l2.5-2.5M20 16l-2.5 2.5"/></svg>
+          <span class="grow">随机漫步</span>
+        </div>
+        <div class="ditem" data-act="types">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5h10M4 12h7M4 17.5h5"/><path d="M15.5 12.5h5M18 10v5"/></svg>
+          <span class="grow">分类</span>
+        </div>
+        <div class="ditem" data-act="ins">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6L20 20"/><path d="M8.6 11h4.8M11 8.6v4.8"/></svg>
+          <span class="grow">AI 洞察</span>
+        </div>
+        <div class="ditem" data-act="stl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15M7 10h10M9.5 14.5h5M11 19h2"/></svg>
+          <span class="grow">AI 沉淀</span>
+        </div>
+        <div class="ditem" data-act="mg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h9M4 12h6M4 17.5h5"/><path d="M17.5 11.5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/></svg>
+          <span class="grow">AI 管理</span>
+        </div>
+        <div class="ditem" data-act="pm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.2L16 4.9l3.1 3.1L8.2 18.9z"/><path d="M14.2 6.7l3.1 3.1"/></svg>
+          <span class="grow">AI 处理</span>
+        </div>
+        <div class="ditem" data-act="ai">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5 10.1 7.6z"/><path d="M18 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
+          <span class="grow">AI 连接</span>
+        </div>
+      </div>
+
+      <div class="dsec" id="dsecPin" style="display:none"><span>置顶标签</span></div>
+      <div id="dpinned"></div>
+      <div class="dsec"><span>全部标签</span><span class="grow"></span><span id="dTagCount"></span></div>
+      <div id="dtags"></div>
+    </div></div>
+  </div>
+
+  <div id="glmenu"><div class="gm">
+    <div class="gchips" id="gmChips"></div>
+    <div class="gact" id="gmMore">⋯</div>
+    <div class="gsep"></div>
+    <div class="gact" id="gmCopy">复制</div>
+  </div></div>
+
+  <div id="glpop">
+    <div class="gt"><b id="glTerm"></b><span class="gw" id="glWhen"></span></div>
+    <div class="gb" id="glBody"></div>
+    <div class="gbt"><span id="glFull">看完整</span><span id="glDrop">取消划线</span></div>
+  </div>
+
+  <div id="peek">
+    <div class="mask"></div>
+    <div class="pk">
+      <div class="pkmeta" id="pkMeta"></div>
+      <div class="pktext" id="pkText"></div>
+      <div class="pkbtns"><div id="pkGo">定位到笔记</div><div id="pkNext">换一条</div><div id="pkClose">关掉</div></div>
+    </div>
+  </div>
+
+  <div id="confirm">
+    <div class="mask"></div>
+    <div class="cbox">
+      <div class="ct">确定要清除这段录音吗？</div>
+      <div class="cbtns"><div id="cNo">继续</div><div id="cYes" class="danger">清除</div></div>
+    </div>
+  </div>
+
+  <div id="shareview">
+    <div class="svtop"><span class="grow"></span><div class="svclose" id="svClose">关掉</div></div>
+    <div class="svbody"><img id="svimg" alt=""></div>
+    <div class="svbtns">
+      <div id="svTheme">换模板</div>
+      <div id="svSave">保存</div>
+      <div id="svShare" class="primary">分享</div>
+    </div>
+  </div>
+
+  <div id="collapseBtn">收起</div>
+
+  <div id="viewer"><img id="viewerImg" alt=""></div>
+
+  <div id="aiview">
+    <div class="aitop"><b>AI 连接</b><span class="grow"></span>
+      <button id="aiClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aisec">服务商（都走 OpenAI 兼容接口）</div>
+      <div class="aichips" id="aiProv"></div>
+      <div class="aisec">接口地址</div>
+      <input id="aiUrl" class="ainput" placeholder="https://…/v1/chat/completions" autocomplete="off" spellcheck="false">
+      <div class="aisec">API Key</div>
+      <input id="aiKey" class="ainput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+      <div class="aisec rowsec">模型<span class="grow"></span><span class="alink" id="aiModelsBtn">拉列表</span></div>
+      <input id="aiModel" class="ainput" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+      <div id="aiModels" class="aimodels"></div>
+      <div class="aisec">最大输出 token<span style="color:var(--faint);margin-left:8px">思考也算在内</span></div>
+      <input id="aiMaxTok" class="ainput" inputmode="numeric" placeholder="8192" autocomplete="off" spellcheck="false">
+      <div class="aichips" id="aiMaxPresets" style="margin-top:9px"></div>
+      <div class="aisec">思考强度<span style="color:var(--faint);margin-left:8px">只对推理模型有效，思考也算 token</span></div>
+      <div class="aichips" id="aiEffort"></div>
+      <div class="aibtns">
+        <div id="aiTest">测试连接</div>
+        <div id="aiSaveBtn" class="primary">保存</div>
+      </div>
+      <pre id="aiOut" class="aiout"></pre>
+      <div class="aihint">Key 只存在本机 App 私有目录的 ai.json 里，不会往别处发。测试连接会真的请求一次（回复限 16 个字，花费忽略不计）；花钱走的是你自己账户的额度。</div>
+    </div>
+  </div>
+
+  <div id="insview" class="fv">
+    <div class="aitop"><b>AI 洞察</b><span class="grow"></span>
+      <button id="insHist">历史</button>
+      <button id="insClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aisec rowsec" style="margin:4px 2px 0"><span id="insWho" style="color:var(--txt3);font-size:var(--fs3)"></span><span class="grow"></span><span class="alink" id="insWhoEdit">改资料</span></div>
+
+      <div class="aisec">看哪些笔记</div>
+      <div class="aichips" id="insRange"></div>
+      <div class="aichips" id="insTags" style="display:none"></div>
+      <div class="aisec rowsec" style="margin-top:14px">一次最多喂多少字<span class="grow"></span><span class="aihint" id="insBudgetNote" style="margin:0"></span></div>
+      <div class="aichips" id="insBudget"></div>
+      <div class="aihint" id="insRangeNote"></div>
+
+      <div class="aisec rowsec">视角<span class="grow"></span><span class="alink" id="insAdd">＋ 新建</span></div>
+      <div id="insList"></div>
+      <div class="aihint">点视角进去能看提示词、当场改，底部按钮开始跑；长按能改名或删掉。</div>
+    </div>
+  </div>
+
+  <div id="insrun" class="fv">
+    <div class="aitop"><b id="runTitle">视角</b><span class="grow"></span><button id="runClose">返回</button></div>
+    <div class="aiscroll">
+      <div class="aihint" id="runMeta" style="margin:0 0 4px"></div>
+
+      <div class="aisec rowsec">想让 AI 关注什么<span class="grow"></span><span class="aihint" id="runSaved" style="margin:0"></span></div>
+      <textarea id="runDesc" class="ainput" rows="3" placeholder="一句话说明这个视角盯什么，可不填"></textarea>
+
+      <div class="aisec rowsec">提示词<span class="grow"></span><span class="alink" id="runGen">让 AI 写</span></div>
+      <textarea id="runPrompt" class="ainput tall" rows="12" placeholder="AI 会照这段提示词读你的笔记，可直接改"></textarea>
+      <div class="aihint">改完直接点下面的「开始洞察」，用的就是这里的内容；离开输入框会自动存回这个视角。</div>
+    </div>
+    <div id="runFoot">
+      <div id="runGo" class="primary">开始洞察</div>
+    </div>
+  </div>
+
+  <div id="insresult" class="fv">
+    <div class="aitop"><b id="resTitle">洞察</b><span class="grow"></span><button id="resClose">返回</button></div>
+    <div class="aiscroll">
+      <div class="aihint" id="resMeta" style="margin:0 0 4px"></div>
+      <pre id="resThink" class="aiout"></pre>
+      <pre id="resOut" class="aiout"></pre>
+      <div class="aibtns" id="resActs" style="display:none">
+        <div id="resCopy">复制</div>
+        <div id="resShare">分享图</div>
+      </div>
+    </div>
+    <div id="resFoot">
+      <div id="resChat" class="primary">接着聊</div>
+    </div>
+  </div>
+
+  <div id="inshist" class="fv">
+    <div class="aitop"><b>报告历史</b><span class="grow"></span><button id="histClose">返回</button></div>
+    <div class="aiscroll">
+      <div id="histList"></div>
+      <div class="aihint">只留最近 30 份，随时能翻、能分享、能重跑。长按一条可以删掉。</div>
+    </div>
+  </div>
+
+  <div id="insedit" class="fv">
+    <div class="aitop"><b id="editTitle">新建视角</b><span class="grow"></span><button id="editClose">取消</button></div>
+    <div class="aiscroll">
+      <div class="aisec">名字</div>
+      <input id="edName" class="ainput" placeholder="比如：从身体感受出发" autocomplete="off" spellcheck="false">
+      <div class="aisec">你对这个视角的想法</div>
+      <textarea id="edDesc" class="ainput" rows="3" placeholder="想让 AI 盯住什么、从哪个角度想。想让 AI 帮你写提示词，就靠这一栏。"></textarea>
+      <div class="aisec rowsec">提示词<span class="grow"></span><span class="alink" id="edGen">让 AI 写</span></div>
+      <textarea id="edPrompt" class="ainput tall" rows="8" placeholder="留空也行，点上面「让 AI 写」按你的想法生成一段。"></textarea>
+      <div class="aibtns">
+        <div id="edDel">删掉</div>
+        <div id="edSave" class="primary">保存</div>
+      </div>
+      <pre id="edOut" class="aiout"></pre>
+    </div>
+  </div>
+
+  <div id="settingsview" class="fv">
+    <div class="aitop"><b>设置</b><span class="grow"></span><button id="stClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aisec">外观</div>
+      <div class="srow" data-go="theme"><span class="grow">主题</span><span class="sval" id="stTheme"></span><span class="sgo">›</span></div>
+      <div class="srow" data-go="bg"><span class="grow">背景图</span><span class="sval" id="stBg"></span><span class="sgo">›</span></div>
+      <div class="srow"><span class="grow">显示大小</span><span class="fsseg" id="stFsSeg"><b data-fs="s">小</b><b data-fs="m">标准</b><b data-fs="l">大</b></span></div>
+      <div class="aisec">个人</div>
+      <div class="srow" data-go="profile"><span class="grow">我的资料</span><span class="sval" id="stName"></span><span class="sgo">›</span></div>
+      <div class="srow" data-go="types"><span class="grow">分类（笔记本）</span><span class="sval" id="stTypes"></span><span class="sgo">›</span></div>
+      <div class="aisec">AI</div>
+      <div class="srow" data-go="ai"><span class="grow">AI 连接</span><span class="sgo">›</span></div>
+      <div class="srow" data-go="ins"><span class="grow">AI 洞察</span><span class="sgo">›</span></div>
+      <div class="srow" data-go="mg"><span class="grow">AI 管理笔记</span><span class="sgo">›</span></div>
+      <div class="srow" data-go="prompts"><span class="grow">AI 处理方法</span><span class="sval" id="stPrompts"></span><span class="sgo">›</span></div>
+      <div class="aisec">数据</div>
+      <div class="srow" data-go="import"><span class="grow">导入备份（flomo / BanNote）</span><span class="sgo">›</span></div>
+      <div class="srow" data-go="export"><span class="grow">导出全部数据</span><span class="sgo">›</span></div>
+      <div class="srow"><span class="grow">本地数据</span><span class="sval" id="stData"></span></div>
+      <pre id="portOut" class="aiout"></pre>
+      <div class="aisec">关于</div>
+      <div class="srow"><span class="grow">版本</span><span class="sval" id="stVer"></span></div>
+      <div class="srow"><span class="grow">数据目录</span><span class="sval" id="stDir"></span></div>
+      <div class="aihint">数据都在这台手机里，换手机前记得先导出一份。</div>
+    </div>
+  </div>
+
+  <div id="bgview" class="fv">
+    <div class="aitop"><b>背景</b><span class="grow"></span><button id="bgClose">关掉</button></div>
+    <div class="aiscroll">
+      <div id="bgPrev">
+        <div class="bpi"></div>
+        <div class="bpd"></div>
+        <div class="bpc"><b>00:43 · 日记</b><p>今天看了一个 b 站视频，作者说他从高中起就一直嫉妒强子…</p></div>
+      </div>
+      <div class="aibtns" style="margin-top:12px">
+        <div id="bgPick">选一张图</div>
+        <div id="bgDel">移除</div>
+      </div>
+
+      <div id="bgTune">
+        <div class="aisec rowsec">浓度<span class="grow"></span><span class="bgval" id="bgOpV">70%</span></div>
+        <div class="bghint">图有多明显。拖到 0 就只剩主题底色</div>
+        <input id="bgOp" class="bgrange" type="range" min="0" max="100" step="1" value="70">
+
+        <div class="aisec rowsec">虚化<span class="grow"></span><span class="bgval" id="bgBlurV">0</span></div>
+        <div class="bghint">越糊越像氛围背景，不糊就像贴了一张照片</div>
+        <input id="bgBlur" class="bgrange" type="range" min="0" max="30" step="1" value="0">
+
+        <div class="aisec rowsec">变暗<span class="grow"></span><span class="bgval" id="bgDimV">30%</span></div>
+        <div class="bghint">把图压暗一点，上面的字才看得清</div>
+        <input id="bgDim" class="bgrange" type="range" min="0" max="90" step="1" value="30">
+      </div>
+
+      <div class="aisec">卡片</div>
+      <div class="bgchips" id="bgCardMode">
+        <span class="chip" data-cm="follow">实心</span>
+        <span class="chip" data-cm="clear">半透（透出背景）</span>
+      </div>
+      <div class="aihint">上面那块是实时预览：拖滑条、切卡片，它先变，不用来回翻。</div>
+      <div class="aihint">图会缩到长边 1600 再存，不会把原图塞进 App；导出备份时会连背景图一起带走。</div>
+    </div>
+  </div>
+
+  <div id="themeview" class="fv">
+    <div class="aitop"><b>主题</b><span class="grow"></span><button id="thClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aihint" style="margin:0 0 12px">换的是整个 App 的底色和强调色，笔记内容和布局都不动。点一下就生效，下次打开还是它。</div>
+      <div id="thList"></div>
+      <div class="aihint">想要新的配色，跟小斑说一声就行。</div>
+    </div>
+  </div>
+
+  <div id="stlv" class="fv">
+    <div class="aitop"><b>AI 沉淀</b><span class="grow"></span>
+      <button id="stHist">旧版</button>
+      <button id="stvClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aihint" style="margin:0 0 12px">选一个主题，把散着的碎片炼成一篇能点回原文的综述。存下来就是一篇「主题页」，卡片下面会自动列出它引用的碎片。</div>
+      <div class="aichips" id="stTabs"></div>
+      <div id="stPane"></div>
+    </div>
+  </div>
+
+  <div id="stres" class="fv">
+    <div class="aitop"><b id="stResTitle">草稿</b><span class="grow"></span><button id="stResClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aihint" id="stResMeta" style="margin:0 0 4px"></div>
+      <div class="aiout" id="stResThink"></div>
+      <div id="stResOut"></div>
+    </div>
+    <div class="stacts" id="stActs">
+      <button id="stCopy">复制</button>
+      <button id="stOver">更新已有的</button>
+      <button id="stSave" class="primary">存成主题页</button>
+    </div>
+  </div>
+
+  <div id="sthist" class="fv">
+    <div class="aitop"><b>旧版本</b><span class="grow"></span><button id="sthClose">关掉</button></div>
+    <div class="aiscroll"><div id="sthList"></div></div>
+  </div>
+
+  <div id="profileview" class="fv">
+    <div class="aitop"><b>我的资料</b><span class="grow"></span><button id="pfClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aihint" style="margin:0 0 4px">给 AI 认人用的背景。跑洞察时一起发出去，报告里就会用你的名字称呼你，而不是通篇「你」「这个人」。只存在本机，跟着笔记走。</div>
+      <div class="aisec">怎么称呼你</div>
+      <input id="pfName" class="ainput" placeholder="比如：航航" maxlength="20" autocomplete="off" spellcheck="false">
+      <div class="aisec">性别</div>
+      <div class="aichips" id="pfGenderChips"></div>
+      <span id="pfGender" data-v="" style="display:none"></span>
+      <div class="aisec rowsec">出生日期<span class="grow"></span><span class="aihint" id="pfAge" style="margin:0"></span></div>
+      <input id="pfBirth" class="ainput" type="date">
+      <div class="aisec">再补一句（可不填）</div>
+      <textarea id="pfAbout" class="ainput" rows="3" maxlength="200" placeholder="在做什么、最近在忙什么、什么处境。写一句，AI 推断时少猜错。"></textarea>
+      <div class="aisec rowsec">AI 记住的事<span class="grow"></span><span class="aihint" style="margin:0">解梦、问 AI 时一起发出去</span></div>
+      <div id="pfFacts"></div>
+      <div class="pfadd">
+        <input id="pfFactIn" class="ainput" placeholder="比如：斑马体验课班主任，在西安" maxlength="80" autocomplete="off" spellcheck="false">
+        <span id="pfFactAdd" class="alink">加</span>
+      </div>
+      <div class="aibtns"><div id="pfSave" class="primary">保存</div></div>
+      <div class="aihint">出生日期点开是系统日期选择器，也能直接按 2002-06-16 的格式打。性别再点一次就是取消选中。</div>
+    </div>
+  </div>
+
+  <div id="typeview" class="fv">
+    <div class="aitop"><b>分类</b><span class="grow"></span>
+      <button id="tyAdd">＋ 新建</button>
+      <button id="tyClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aihint" style="margin:0 0 10px">分类就是笔记本。点一行能改名、换颜色、删除；名字撞上已有的就是合并。</div>
+      <div id="tyList"></div>
+      <div class="aisec">转发</div>
+      <div class="trow" id="tyInboxRow">
+        <i class="tdot" style="background:var(--acc)"></i>
+        <span class="tname">转发来的自动进收件箱</span>
+        <span class="grow"></span>
+        <span class="tn" id="tyInboxName"></span>
+        <span class="tsw" id="tyInboxSw"></span>
+      </div>
+      <div class="aihint">开着的时候，从微信、浏览器分享过来的文字直接落进收件箱，不弹编辑器。收件箱也只是普通分类，能改名。</div>
+    </div>
+  </div>
+
+  <div id="typeedit" class="fv">
+    <div class="aitop"><b id="teTitle">编辑分类</b><span class="grow"></span><button id="teClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aisec">名字</div>
+      <input id="teName" class="ainput" maxlength="12" placeholder="比如：Inbox / 读书笔记" autocomplete="off" spellcheck="false">
+      <div class="aisec">颜色</div>
+      <div class="aichips" id="teColors"></div>
+      <div class="aisec">位置<span style="color:var(--faint);margin-left:8px">就是首页筛选行的顺序</span></div>
+      <div class="aichips" id="teMove">
+        <span class="chip" data-dir="-1">↑ 往前</span>
+        <span class="chip" data-dir="1">↓ 往后</span>
+      </div>
+      <div class="srow" id="teDefRow"><span class="grow">新建笔记默认用这个</span><span class="sval" id="teDefVal"></span></div>
+      <div class="aibtns"><div id="teSave" class="primary">保存</div></div>
+      <div class="aibtns" id="teDelRow" style="display:none"><div id="teDel" class="cfmdel">删除这个分类</div></div>
+      <div class="aihint" id="teHint"></div>
+    </div>
+  </div>
+
+  <div id="mgview" class="fv">
+    <!-- 顶栏和对话面板共用一套（v3.51.0）：左 tabs、右三个图标，别再加文字按钮 -->
+    <div class="aitop tktop"><span class="tkseg" id="mgSeg"><b data-tk="ask">问</b><b class="on">改笔记</b></span><span class="grow"></span><button id="mgHistBtn" class="icbtn" aria-label="以前的对话"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l3 1.8"/></svg></button><button id="mgNew" class="icbtn" aria-label="新对话"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><button id="mgClose" class="icbtn" aria-label="关掉"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
+    <div class="mgpin" id="mgPinRow" style="display:none"><span id="mgPinTxt"></span><span id="mgPinX">×</span></div>
+    <div class="aiscroll" id="mgScroll"><div id="mgMsgs"></div></div>
+    <div class="mgbar">
+      <div class="mgrow">
+        <textarea id="mgIn" rows="1" placeholder="说一句要做啥，AI 先出计划" autocomplete="off"></textarea>
+        <div id="mgSend">发</div>
+      </div>
+      <div class="mghint">AI 只出计划，不直接改；你点「执行」才动，动完能撤销。</div>
+    </div>
+  </div>
+
+  <div id="chatview" class="fv">
+    <div class="aitop"><b id="chatTitle">继续聊</b><span class="grow"></span><button id="chatClose">返回</button></div>
+    <div id="chatMsgs"></div>
+    <div id="chatFoot">
+      <textarea id="chatIn" rows="1" placeholder="接着问…" autocomplete="off"></textarea>
+      <div id="chatSend">发送</div>
+    </div>
+  </div>
+
+  <div id="talkview" class="fv">
+    <div class="aitop tktop"><span class="tkseg" id="tkSeg"><b data-tk="ask" class="on">问</b><b data-tk="mg">改笔记</b></span><span class="grow"></span><button id="tkHistBtn" class="icbtn" aria-label="以前的对话"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l3 1.8"/></svg></button><button id="tkNew" class="icbtn" aria-label="新对话"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><button id="tkClose" class="icbtn" aria-label="关掉"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
+    <div id="tkCtx"></div>
+    <div class="aiscroll" id="tkScroll"><div id="tkMsgs"></div></div>
+    <div class="mgbar">
+      <div class="mgrow">
+        <textarea id="tkIn" rows="1" placeholder="问点什么都行…" autocomplete="off"></textarea>
+        <div id="tkSend">发</div>
+      </div>
+      <div class="mghint">只回答，不动你的笔记。</div>
+    </div>
+
+    <!-- 以前的对话（v3.50.0）：从底下滑上来的半屏，不新开一层全屏页 -->
+    <div id="tkHist">
+      <div class="tkmask" id="tkHistMask"></div>
+      <div class="tkbox">
+        <div class="tkhandle"></div>
+        <div class="tkhead"><b>以前的对话</b><span class="grow"></span>
+          <button id="tkHistNew">＋ 新对话</button></div>
+        <div class="tklist" id="tkHistList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="citepop">
+    <div class="mask"></div>
+    <div class="cpbox">
+      <div class="cpmeta" id="cpMeta"></div>
+      <div class="cptext" id="cpText"></div>
+      <div class="cpbtns"><div id="cpGo">在列表里看</div><div id="cpClose">关掉</div></div>
+    </div>
+  </div>
+
+  <div id="askbox">
+    <div class="mask"></div>
+    <div class="abox">
+      <div class="ahead" id="askTitle"></div>
+      <input id="askInput" class="ainput" autocomplete="off" spellcheck="false">
+      <div class="ahint" id="askHint"></div>
+      <div class="abtns"><div class="it" id="askNo">取消</div><div class="it primary" id="askYes">好</div></div>
+    </div>
+  </div>
+
+  <div id="notepop">
+    <div class="mask"></div>
+    <div class="npbox">
+      <div class="npmeta" id="npMeta"></div>
+      <div class="npbody">
+        <div class="nptext" id="npText"></div>
+        <div class="npimgs" id="npImgs" style="display:none"></div>
+        <div class="nprel" id="npRel"></div>
+      </div>
+      <div class="nptheme" id="npTheme">把这个做成一篇主题页 →</div>
+      <div class="npbtns"><div id="npGo">跳到那条</div><div id="npClose">关掉</div></div>
+    </div>
+  </div>
+
+  <div id="menu"><div class="mask"></div><div class="box" id="menuBox"></div></div>
+  <div id="tagmenu">
+    <div class="tmask"></div>
+    <div class="tbox" id="tmBox">
+      <div class="tmhead" id="tmTitle"></div>
+      <div class="it" data-ta="pin" id="tmPin">置顶</div>
+      <div class="it" data-ta="ren">重命名</div>
+      <div class="it danger" data-ta="del" id="tmDel">删除标签</div>
+    </div>
+  </div>
+  <div id="tagask">
+    <div class="mask"></div>
+    <div class="tbox">
+      <div class="tmhead" id="taTitle">重命名标签</div>
+      <input id="taInput" class="ainput" placeholder="用 / 分层，比如 技术/前端" autocomplete="off" spellcheck="false">
+      <div class="tahint" id="taHint"></div>
+      <div class="tabtns"><div class="it" id="taCancel">取消</div><div class="it primary" id="taOk">改</div></div>
+    </div>
+  </div>
+
+  <div id="fab" aria-label="AI 管理笔记">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5 10.1 7.6z"/><path d="M18 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
+  </div>
+
+  <div id="napick">
+    <div class="mask"></div>
+    <div class="npbox">
+      <div class="nphead">AI 处理这条</div>
+      <div class="npnote" id="napickNote"></div>
+      <div class="npbody" id="napickList"></div>
+    </div>
+  </div>
+
+
+  <div id="naiview" class="fv">
+    <div class="aitop"><b id="naiTitle">AI 处理</b><span class="grow"></span><button id="naiClose">关掉</button></div>
+    <div class="aiscroll" id="naiScroll">
+      <div id="naiSrc" class="naisrc"></div>
+      <div id="naiQ" class="naiq"></div>
+      <div id="naiThink" class="naithink"></div>
+      <pre id="naiOut" class="naout raw">…</pre>
+      <div id="naiMemo" class="naimemo"></div>
+    </div>
+    <div class="naibar" id="naiBarOut">
+      <div id="naiReplace" class="naibtn primary">替换正文</div>
+      <div id="naiAppend" class="naibtn">追加</div>
+      <div id="naiNew" class="naibtn">存成新笔记</div>
+      <div id="naiCopy" class="naibtn">复制</div>
+    </div>
+    <div class="naibar" id="naiBarAsk">
+      <div id="naiSkip" class="naibtn">直接解读</div>
+      <div id="naiGo" class="naibtn primary">这样了，解读</div>
+    </div>
+  </div>
+
+  <div id="selview" class="fv">
+    <div class="aitop"><b id="selTitle">AI 解释</b><span class="grow"></span><button id="selClose">关掉</button></div>
+    <div class="aiscroll" id="selScroll">
+      <div class="selterm" id="selTerm"></div>
+      <div class="selsrc" id="selSrc"></div>
+      <div class="selquote" id="selQuote"></div>
+      <div class="selthink" id="selThink"></div>
+      <div class="selout" id="selOut">…</div>
+    </div>
+    <div class="selbar">
+      <div id="selSave" class="selbtn primary">存成新笔记</div>
+      <div id="selCopy" class="selbtn">复制</div>
+      <div id="selClose2" class="selbtn">关掉</div>
+    </div>
+  </div>
+
+  <div id="artview" class="fv">
+    <div class="aitop"><b id="artTitle">链接正文</b><span class="grow"></span>
+      <button id="artAgain">重抓</button>
+      <button id="artDel">删掉</button>
+      <button id="artClose">关掉</button></div>
+    <div class="aiscroll">
+      <div id="artMeta" class="aihint" style="margin:0 0 10px"></div>
+      <div id="artBody" class="artbody"></div>
+    </div>
+  </div>
+
+  <div id="pmview" class="fv">
+    <div class="aitop"><b>AI 处理方法</b><span class="grow"></span>
+      <button id="pmReset">恢复内置</button>
+      <button id="pmAdd">＋ 新建</button>
+      <button id="pmClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aichips" id="pmScopeBar" style="margin:0 0 12px">
+        <span class="chip on" data-pms="note">单条处理</span>
+        <span class="chip" data-pms="write">编辑器帮写</span>
+        <span class="chip" data-pms="sel">选中解释</span>
+      </div>
+      <div class="aihint" id="pmTip" style="margin:0 0 10px">这些就是长按笔记 →「AI 处理」里能选的方法。点一行改名字、说明和提示词。</div>
+      <div id="pmList"></div>
+    </div>
+  </div>
+
+  <div id="pmedit" class="fv">
+    <div class="aitop"><b id="pemTitle">改处理方法</b><span class="grow"></span><button id="pemClose">关掉</button></div>
+    <div class="aiscroll">
+      <div class="aisec">名字</div>
+      <input id="pemName" class="ainput" maxlength="16" placeholder="比如：转成周报" autocomplete="off" spellcheck="false">
+      <div class="aisec">一句话说明（显示在列表里）</div>
+      <input id="pemDesc" class="ainput" maxlength="40" placeholder="一句话说清它干什么" autocomplete="off" spellcheck="false">
+      <div class="aisec">用在哪</div>
+      <div class="aichips" id="pemScope">
+        <span class="chip" data-sc="note">长按处理笔记</span>
+        <span class="chip" data-sc="write">编辑器帮写</span>
+        <span class="chip" data-sc="sel">选中解释</span>
+      </div>
+      <div class="aisec rowsec">动手前先问两句<span class="grow"></span><span class="aihint" id="pemAskTip" style="margin:0"></span></div>
+      <div class="aichips" id="pemAsk">
+        <span class="chip" data-ak="auto">自动</span>
+        <span class="chip" data-ak="on">一定先问</span>
+        <span class="chip" data-ak="off">不问</span>
+      </div>
+      <div class="aisec">你的想法 / 想要的效果<span style="color:var(--faint);margin-left:8px">写清楚就能让 AI 生成提示词</span></div>
+      <textarea id="pemIdea" class="ainput" rows="3" maxlength="300" placeholder="比如：把随手记的一条想法变成明天就能动手的三步，别写空话，也别替我下结论"></textarea>
+      <div class="aisec rowsec">提示词<span class="grow"></span><span class="alink" id="pemGenBtn">让 AI 写</span></div>
+      <textarea id="pemPrompt" class="ainput" rows="8" placeholder="告诉 AI 怎么处理这条笔记，越具体越好"></textarea>
+      <div class="aihint" id="pemGenOut" style="margin-top:8px;min-height:14px"></div>
+      <div class="aibtns"><div id="pemSave" class="primary">保存</div></div>
+      <div class="aibtns" id="pemDelRow" style="display:none"><div id="pemDel" class="cfmdel">删除</div></div>
+      <div class="aihint">AI 会收到这条笔记的全文（太长截 2 万字）+ 你写的这段提示词。图片和语音它看不到。</div>
+    </div>
+  </div>
+
+  <!-- ===== 资讯（RSS） ===== -->
+  <div id="feedview" class="fv">
+    <div class="fdt">
+      <b>资讯</b><span class="grow"></span>
+      <button id="fdRefresh" class="fico" aria-label="刷新">↻</button>
+      <button id="fdSrc" class="fico">信源</button>
+      <button id="fdClose" class="fico">关掉</button>
+    </div>
+    <div class="fdsub" id="fdSub"></div>
+    <div class="fdchips" id="fdChips"></div>
+    <div class="fdchips sub" id="fdCats" style="display:none"></div>
+    <div class="fdtrbar" id="fdTrBar" style="display:none"></div>
+    <div class="fdwrap"><div id="fdList"></div></div>
+  </div>
+
+  <div id="feedread" class="fv">
+    <div class="fdt">
+      <button id="frBack" class="fico" aria-label="返回">‹</button>
+      <span id="frSrc" class="fdtx"></span><span class="grow"></span>
+      <button id="frStar" class="fico" aria-label="收藏">☆</button>
+    </div>
+    <div class="frwrap" id="frScroll">
+      <div id="frTitle"></div>
+      <div id="frTitleZh"></div>
+      <div id="frMeta" class="frmeta"></div>
+      <div id="frBody" class="frbody"></div>
+    </div>
+    <div class="frfoot">
+      <button id="frTr" class="fbtn">译全文</button>
+      <button id="frSave" class="fbtn primary">存成笔记</button>
+      <button id="frWeb" class="fbtn">原文</button>
+      <button id="frShare" class="fbtn">分享</button>
+    </div>
+  </div>
+
+  <div id="feedsrc" class="fv">
+    <div class="fdt"><button id="fsBack" class="fico" aria-label="返回">‹</button><b>信源</b>
+      <span class="grow"></span><button id="fsAdd" class="fico">＋</button></div>
+    <div class="fdsub" id="fsSub"></div>
+    <div class="fdchips sub" id="fsCats" style="display:none"></div>
+    <div class="fdwrap"><div id="fsList" class="fdlist"></div></div>
+    <div class="frfoot">
+      <button id="fsAdd2" class="fbtn primary">＋ 添加信源</button>
+      <button id="fsRec" class="fbtn">推荐</button>
+    </div>
+  </div>
+
+  <div id="frec" class="fv">
+    <div class="fdt"><button id="frecBack" class="fico" aria-label="返回">‹</button><b>推荐信源</b>
+      <span class="grow"></span><button id="frecDone" class="fico">好了</button></div>
+    <div class="fdwrap"><div id="frecList" class="fdlist"></div></div>
+  </div>
+
+  <div id="fsave">
+    <div class="fsmask"></div>
+    <div class="fsbox">
+      <div class="fst">存成笔记 · 选个分类</div>
+      <div class="fschips" id="fsTypes"></div>
+      <div class="fsbtns"><div id="fsCancel">取消</div></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<script src="js/09-index.js"></script>
+<script src="js/10-core.js"></script>
+<script src="js/11-kb.js"></script>
+<script src="js/12-tags.js"></script>
+<script src="js/14-types.js"></script>
+<script src="js/15-store.js"></script>
+<script src="js/16-profile.js"></script>
+<script src="js/17-typesui.js"></script>
+<script src="js/18-settings.js"></script>
+<script src="js/19-theme.js"></script>
+<script src="js/20-bg.js"></script>
+<script src="js/21-dialog.js"></script>
+<script src="js/22-chatui.js"></script>
+<script src="js/19-port.js"></script>
+<script src="js/25-draw.js"></script>
+<script src="js/26-sort.js"></script>
+<script src="js/27-link.js"></script>
+<script src="js/28-md.js"></script>
+<script src="js/29-rel.js"></script>
+<script src="js/30-list.js"></script>
+<script src="js/31-ref.js"></script>
+<script src="js/32-note-actions.js"></script>
+<script src="js/33-multiselect.js"></script>
+<script src="js/34-draft.js"></script>
+<script src="js/35-composer.js"></script>
+<script src="js/36-writeai.js"></script>
+<script src="js/40-audio.js"></script>
+<script src="js/43-prompts.js"></script>
+<script src="js/45-share.js"></script>
+<script src="js/46-noteai.js"></script>
+<script src="js/47-article.js"></script>
+<script src="js/48-gloss.js"></script>
+<script src="js/49-selact.js"></script>
+<script src="js/50-ai.js"></script>
+<script src="js/60-insight.js"></script>
+<script src="js/62-chat.js"></script>
+<script src="js/64-diff.js"></script>
+<script src="js/62-manage-scope.js"></script>
+<script src="js/63-manage-plan.js"></script>
+<script src="js/64-manage-apply.js"></script>
+<script src="js/65-manage.js"></script>
+<script src="js/67-settle.js"></script>
+<script src="js/61-feed-data.js"></script>
+<script src="js/62-feed-pull.js"></script>
+<script src="js/63-feed-pick.js"></script>
+<script src="js/64-feed-tr.js"></script>
+<script src="js/68-feed.js"></script>
+<script src="js/70-drawer.js"></script>
+<script src="js/80-init.js"></script>
+</body>
+</html>

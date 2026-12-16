@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1×1 表情版 + 右上角一行「2 小时前」。图上只加这一行，脸和文案都不遮。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/wg_round"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/wbPic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="记一笔"
+        android:scaleType="centerCrop"
+        android:src="@drawable/wg_face_day" />
+
+    <TextView
+        android:id="@+id/wbWhen"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="9dp"
+        android:layout_marginEnd="11dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="3"
+        android:text=""
+        android:textColor="#CCFFFFFF"
+        android:textSize="8.5sp" />
+</FrameLayout>

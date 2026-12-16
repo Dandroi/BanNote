@@ -1,0 +1,7 @@
+_backup/
+_removed/
+build/
+design/
+*.apk
+*.idsig
+icon-preview.png
