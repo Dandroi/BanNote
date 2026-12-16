@@ -94,7 +94,7 @@
     if (!want.length) return 0;
     var set = {}, hit = 0, now = Date.now();
     want.forEach(function(id){ set[id] = 1; });
-    App.Store.batch(function(items){
+    var res = App.Store.batch(function(items){
       items.forEach(function(it){
         if (!set[it.id]) return;
         var t = it.tags || (it.tags = []);
@@ -103,6 +103,7 @@
       });
       return items;
     });
+    if (res && res.ok === false) { toast('没改成：' + (res.error || '未知错误')); return -1; }
     return hit;
   }
 
@@ -125,7 +126,7 @@
   function tagApply(){
     var raw = $('mstagIn').value;
     var n = addTags(raw.split(/[\s,，、;；]+/));
-    if (!n) return;
+    if (n <= 0) return;
     toast(n > 1 ? '加了 ' + n + ' 个标签' : '加好了');
     closeTag();
     exit();
@@ -133,6 +134,7 @@
 
   function tagQuick(t){
     var n = addTags([t]);
+    if (n < 0) return;
     if (!n) { toast('已经有了'); return; }
     toast('都加上了 #' + t);
     closeTag();
@@ -156,7 +158,7 @@
     if (!want.length || !name) return 0;
     var set = {}, now = Date.now(), hit = 0;
     want.forEach(function(id){ set[id] = 1; });
-    App.Store.batch(function(items){
+    var res = App.Store.batch(function(items){
       items.forEach(function(it){
         if (!set[it.id]) return;
         it.type = name;
@@ -165,6 +167,7 @@
       });
       return items;
     });
+    if (res && res.ok === false) { toast('没改成：' + (res.error || '未知错误')); return -1; }
     return hit;
   }
 
@@ -248,6 +251,7 @@
       var name = it.getAttribute('data-typ');
       var n = moveTo(name);
       closeType();
+      if (n < 0) return;
       if (n) { toast('搬到「' + name + '」了'); exit(); }
     };
     $('mstype').querySelector('.mask').onclick = closeType;

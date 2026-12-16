@@ -24,10 +24,11 @@
   function applyOps(ops){
     var now = Date.now();
     /* 计划里用到的新分类先建出来，不然笔记会指着一个不存在的分类 */
+    var newTypes = [];
     ops.forEach(function(op){
-      if (op.type && !App.Types.has(op.type)) App.Types.add(op.type);
+      if (op.type && !App.Types.has(op.type)) { App.Types.add(op.type); newTypes.push(op.type); }
     });
-    App.Store.batch(function(items){
+    var res = App.Store.batch(function(items){
       var next = items.slice();
       var delSet = {};
       ops.forEach(function(op){ if (op.op === 'del') App.ManagePlan.liveIds(op).forEach(function(id){ delSet[id] = 1; }); });
@@ -122,6 +123,11 @@
       if (Object.keys(delSet).length) next = next.filter(function(it){ return !delSet[it.id]; });
       return next;
     });
+    if (res && res.ok === false && newTypes.length) {
+      /* 批量没成：把刚建的新分类也撤掉，别留下空分类 */
+      newTypes.forEach(function(n){ try { App.Types.remove(n); } catch(e) {} });
+    }
+    return res;
   }
 
   function snapshot(){

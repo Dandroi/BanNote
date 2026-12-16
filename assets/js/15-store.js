@@ -223,14 +223,32 @@
     persist({ ids: [id], full: false });
     return true;
   }
-  /* 一次事务里改一批：fn 拿到数组副本，返回新数组（或返回空则原地生效），只落盘一次。
+  /* 批量事务的隔离副本：笔记对象浅拷一份，可变数组也各拷一份，
+     回调里改坏了也不碰原数据（v3.53.3）。 */
+  function cloneForBatch(it){
+    var copy = Object.assign({}, it);
+    ['tags', 'imgs', 'audios', 'links'].forEach(function(k){
+      if (Array.isArray(it[k])) copy[k] = it[k].slice();
+    });
+    return copy;
+  }
+  /* 一次事务里改一批：fn 拿到隔离副本数组，必须返回数组；成功才提交、落盘、通知，只落盘一次。
+     回调抛异常或返回非法结果 → 什么都不动，返回 {ok:false, error}（不改数据 / 不重建索引 / 不写盘 / 不通知）。
      批里改了什么不好逐条算，索引整表重建（一次 O(n)，AI 批量操作才走这里）。 */
   function batch(fn){
-    var next = null;
-    try { next = fn(S.items.slice()); } catch(e) { next = null; }
-    if (next && typeof next.length === 'number') S.items = next;
+    var next;
+    try {
+      var working = S.items.map(cloneForBatch);
+      next = fn(working);
+      if (!Array.isArray(next)) throw new Error('批量操作返回结果无效');
+    } catch(e) {
+      try { console.error('[Store.batch]', e); } catch(_e) {}
+      return { ok: false, error: String(e) };
+    }
+    S.items = next;
     IX.reset(S.items);
     persist({ ids: null, full: true });
+    return { ok: true };
   }
   function pin(id, v){
     var it = get(id);

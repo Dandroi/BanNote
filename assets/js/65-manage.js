@@ -558,7 +558,8 @@
       return;
     }
     snapshot();
-    applyOps(pickOps(m.plan.ops));
+    var res = applyOps(pickOps(m.plan.ops));
+    if (res && res.ok === false) { addStep(m, '没写成：' + (res.error || '未知错误'), 'bad'); renderMsgs(); toast('没改成：' + (res.error || '未知错误')); return; }
     addStep(m, '已写入：' + sumText(c), 'ok');
     m.state = 'done';
     m.result = c.total;

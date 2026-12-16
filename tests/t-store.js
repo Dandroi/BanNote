@@ -217,13 +217,14 @@ load([
 ].join('\n'));
 reset(true);
 let copySeen = null;
-S.batch(function (list) {
+const rNull = S.batch(function (list) {
   copySeen = list;
   list[0].text = '原地改副本里的对象';
   return null;
 });
 ok('batch 拿到的是副本数组', copySeen !== S.all());
-eq('batch 不返回时，原地改对象会生效（设计如此）', S.get('b1').text, '原地改副本里的对象');
+eq('batch 不返回数组：拒绝提交（v3.53.3）', S.get('b1').text, '一');
+eq('  返回 ok:false', rNull.ok, false);
 
 reset(true);
 S.batch(function (list) {
@@ -234,9 +235,10 @@ eq('batch 只落盘一次', LOG.rewrite, 1);
 
 reset(true);
 const h2 = hits;
-S.batch(function () { throw new Error('事务里炸了'); });
+const rBoomBatch = S.batch(function () { throw new Error('事务里炸了'); });
 eq('batch 里抛异常：数据不动', S.all().map(x => x.id), ['b1', 'b3']);
-eq('  但仍会落盘一次并通知界面', [LOG.rewrite, hits - h2], [1, 1]);
+eq('  不落盘、不通知界面（v3.53.3 起）', [LOG.rewrite, hits - h2], [0, 0]);
+eq('  返回 ok:false 且带错误信息', [rBoomBatch.ok, /事务里炸了/.test(rBoomBatch.error)], [false, true]);
 
 /* ========== 5. 索引文本 ========== */
 load([

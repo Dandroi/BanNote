@@ -153,7 +153,7 @@
 
   function removeTag(t){
     var n = 0;
-    App.Store.batch(function(items){
+    var res = App.Store.batch(function(items){
       var next = items.slice();
       next.forEach(function(it){
         var before = (it.tags || []).length;
@@ -162,6 +162,7 @@
       });
       return next;
     });
+    if (res && res.ok === false) { toast('没改成：' + (res.error || '未知错误')); return; }
     var keep = function(x){ return x !== t && x.indexOf(t + '/') !== 0; };
     S.meta.pinned = (S.meta.pinned || []).filter(keep);
     S.meta.expanded = (S.meta.expanded || []).filter(keep);
@@ -188,7 +189,7 @@
     if (nt === ot) { closeAsk(); return; }
     var merged = App.Tags.list().some(function(x){ return x.t === nt; });
     var n = 0;
-    App.Store.batch(function(items){
+    var res = App.Store.batch(function(items){
       var next = items.slice();
       next.forEach(function(it){
         var ch = false;
@@ -200,6 +201,7 @@
       });
       return next;
     });
+    if (res && res.ok === false) { toast('没改成：' + (res.error || '未知错误')); return; }
     var mapPath = function(x){ return (x === ot || x.indexOf(ot + '/') === 0) ? nt + x.slice(ot.length) : x; };
     var uniq = function(x, i, a){ return a.indexOf(x) === i; };
     S.meta.pinned = (S.meta.pinned || []).map(mapPath).filter(uniq);

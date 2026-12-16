@@ -140,6 +140,14 @@
     if (!b) return { err: '名字不能为空' };
     if (a === b) return { ok: true, moved: 0, merged: false };
     var merged = !!get(b), moved = count(a);
+    /* 先把笔记搬过去：批量失败就整个别动，分类表也保持原样（v3.53.3） */
+    if (moved) {
+      var res = App.Store.batch(function(arr){
+        arr.forEach(function(it){ if (it.type === a) it.type = b; });
+        return arr;
+      });
+      if (res && res.ok === false) return { err: '改笔记失败：' + (res.error || '未知错误') };
+    }
     if (merged) {
       var src = get(a);
       var dst = get(b);
@@ -151,12 +159,6 @@
     if (T.def === a) T.def = b;
     if (T.inbox === a) T.inbox = b;
     save();
-    if (moved) {
-      App.Store.batch(function(arr){
-        arr.forEach(function(it){ if (it.type === a) it.type = b; });
-        return arr;
-      });
-    }
     notify();
     return { ok: true, moved: moved, merged: merged, n: b };
   }
@@ -168,17 +170,18 @@
     var moved = count(a);
     var left = T.list.filter(function(x){ return x.n !== a; });
     var to = (T.def !== a) ? T.def : left[0].n;
+    if (moved) {
+      var res = App.Store.batch(function(arr){
+        arr.forEach(function(it){ if (it.type === a) it.type = to; });
+        return arr;
+      });
+      if (res && res.ok === false) return { err: '改笔记失败：' + (res.error || '未知错误') };
+    }
     T.list = left;
     if (T.def === a) T.def = to;
     if (T.inbox === a) T.inbox = '';
     if (a === THEME) dropThemeMark();
     save();
-    if (moved) {
-      App.Store.batch(function(arr){
-        arr.forEach(function(it){ if (it.type === a) it.type = to; });
-        return arr;
-      });
-    }
     notify();
     return { ok: true, moved: moved, to: to };
   }
