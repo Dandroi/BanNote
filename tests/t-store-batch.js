@@ -147,5 +147,21 @@ ok('  步骤里有「没写成」', JSON.stringify(arr[mi].steps || []).indexOf(
 eq('  还留着一次可重试的执行按钮', els['mgMsgs'].innerHTML.indexOf('data-act="go"') >= 0, true);
 App.extractLinks = origExtract;
 
+/* ========== 6. 预建的新分类失败时不能误伤老笔记（v3.53.3 补充验收） ========== */
+loadArr([
+  { id: 'p1', ts: now - 1000, mt: now, type: '哲学', text: '旧分类没登记', tags: [], imgs: [], audios: [], links: [], pin: false },
+  { id: 'p2', ts: now - 2000, mt: now, type: '想法', text: '普通', tags: [], imgs: [], audios: [], links: [], pin: false }
+]);
+eq('前提：哲学不在分类表里', App.Types.has('哲学'), false);
+eq('前提：p1 用的是没登记的「哲学」', S.get('p1').type, '哲学');
+const origExtract2 = App.extractLinks;
+App.extractLinks = function(){ throw new Error('故意炸'); };
+const resType = App.Manage._apply([{ op: 'edit', ids: ['p2'], text: '新文案', type: '哲学' }]);
+App.extractLinks = origExtract2;
+eq('批量失败返回 ok:false', resType && resType.ok, false);
+eq('原来用「哲学」的旧笔记没被搬走', S.get('p1').type, '哲学');
+eq('新分类没被留下', App.Types.has('哲学'), false);
+eq('p2 也没变', S.get('p2').text, '普通');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

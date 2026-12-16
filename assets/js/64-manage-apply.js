@@ -23,10 +23,10 @@
 
   function applyOps(ops){
     var now = Date.now();
-    /* 计划里用到的新分类先建出来，不然笔记会指着一个不存在的分类 */
+    /* 计划里用到的新分类：等批量成功之后再建，失败时不留半截副作用（v3.53.3 修） */
     var newTypes = [];
     ops.forEach(function(op){
-      if (op.type && !App.Types.has(op.type)) { App.Types.add(op.type); newTypes.push(op.type); }
+      if (op.type && !App.Types.has(op.type) && newTypes.indexOf(op.type) < 0) newTypes.push(op.type);
     });
     var res = App.Store.batch(function(items){
       var next = items.slice();
@@ -123,9 +123,9 @@
       if (Object.keys(delSet).length) next = next.filter(function(it){ return !delSet[it.id]; });
       return next;
     });
-    if (res && res.ok === false && newTypes.length) {
-      /* 批量没成：把刚建的新分类也撤掉，别留下空分类 */
-      newTypes.forEach(function(n){ try { App.Types.remove(n); } catch(e) {} });
+    if (res && res.ok !== false && newTypes.length) {
+      /* 批量成了才把新分类登记上；不能用 remove 回滚——它会把这分类的旧笔记搬走 */
+      newTypes.forEach(function(n){ try { App.Types.add(n); } catch(e) {} });
     }
     return res;
   }
