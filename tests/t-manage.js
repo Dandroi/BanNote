@@ -367,5 +367,30 @@ App.Manage._apply([{ op: 'del', ids: ['d1', 'd2'], off: { d1: 1 } }]);
 eq('没取消的那条被删了', !!App.Store.get('d2'), false);
 eq('取消掉的那条还在', !!App.Store.get('d1'), true);
 
+// ---- 12. merge 不带 tags 的回归（v3.53.2：MAX_TAGS 作用域 Bug）----
+App.Store.batch(function(){
+  return [
+    { id: 'm1', ts: now, mt: now, type: '想法', text: '第一条', tags: ['甲', '乙', '丙', '丁'],
+      imgs: ['p1.jpg'], audios: [], links: [], pin: false },
+    { id: 'm2', ts: now, mt: now, type: '想法', text: '第二条', tags: ['乙', '戊', '己', '庚'],
+      imgs: ['p2.jpg', 'p1.jpg'], audios: [{ p: 'a.m4a', ms: 1000 }], links: [], pin: false },
+    { id: 'm3', ts: now, mt: now, type: '想法', text: '第三条', tags: ['辛', '壬', '癸', '子'],
+      imgs: [], audios: [], links: [], pin: false },
+    { id: 'm4', ts: now, mt: now, type: '想法', text: '留着不动', tags: ['甲'], imgs: [], audios: [], links: [], pin: false }
+  ];
+});
+App.Manage._apply([{ op: 'merge', ids: ['m1', 'm2', 'm3'] }, { op: 'add', text: '同一批新加的', type: '想法' }]);
+const mm = App.Store.get('m1');
+eq('merge 没 give up：keep 还在', !!mm, true);
+eq('没指定 tags 也自动合并原标签', mm.tags.join(','), '甲,乙,丙,丁,戊,己,庚,辛');
+eq('标签按 CFG.tags 封顶 8 个', mm.tags.length, App.ManagePlan.CFG.tags);
+eq('被合并的 m2/m3 删干净', S.items.some(x => x.id === 'm2' || x.id === 'm3'), false);
+eq('别的笔记 m4 没被碰', !!App.Store.get('m4'), true);
+eq('图片合并去重', mm.imgs.join(','), 'p1.jpg,p2.jpg');
+eq('语音合并保留', mm.audios.length + ':' + mm.audios[0].p + ':' + mm.audios[0].ms, '1:a.m4a:1000');
+eq('正文按顺序拼接', mm.text, '第一条\n\n第二条\n\n第三条');
+eq('同批次后续 add 也执行了', S.items.filter(x => x.text === '同一批新加的').length, 1);
+eq('merge 后总条数 = 原 4 - 被并 2 + 新加 1', S.items.length, 3);
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

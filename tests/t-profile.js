@@ -88,10 +88,13 @@ eq('trim name', q.name, 'x');
 eq('bad gender dropped', q.gender, '');
 eq('bad birth dropped', q.birth, '');
 
-// 5. 年龄边界：今年的生日还没到
-FILES['profile.json'] = JSON.stringify({ name: 'A', birth: '2002-12-15' });   // 今天 11-30，生日还没到
+// 5. 年龄边界：按今天的日期算，别写死（2026-12-15 生日一过就会变成 24 岁）
+FILES['profile.json'] = JSON.stringify({ name: 'A', birth: '2002-12-15' });
 App.Profile.reload();
-has('age before birthday', App.Profile.summary(), 'A · 23 岁');
+const _n = new Date(), _bm = 12, _bd = 15;
+let _age = _n.getFullYear() - 2002;
+if (_n.getMonth() + 1 < _bm || (_n.getMonth() + 1 === _bm && _n.getDate() < _bd)) _age--;
+has('age before birthday', App.Profile.summary(), 'A · ' + _age + ' 岁');
 
 // 6. 保存：面板填写后写回 profile.json
 App.Profile.open();

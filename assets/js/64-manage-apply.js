@@ -91,7 +91,7 @@
           } else {
             var mtg = [];
             all.forEach(function(it){ (it.tags || []).forEach(function(t){ if (mtg.indexOf(t) < 0) mtg.push(t); }); });
-            keep.tags = mtg.slice(0, MAX_TAGS);
+            keep.tags = mtg.slice(0, App.ManagePlan.CFG.tags);
           }
           keep.links = App.extractLinks(keep.text);
           keep.mt = now;
